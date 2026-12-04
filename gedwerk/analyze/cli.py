@@ -23,7 +23,9 @@ from pathlib import Path
 from gedcom.parser import Parser
 
 from gedwerk import __version__
+from gedwerk.core.export import export_csv, export_individual_rows, export_json
 from gedwerk.core.io import ENCODINGS, decode_gedcom_bytes
+from gedwerk.core.mojibake import fix_mojibake
 
 from .model import Report
 from .stats import Stats, collect_stats
@@ -37,11 +39,15 @@ def build_parser() -> argparse.ArgumentParser:
         prog="gedwerk-analyze",
         description="Inspect and validate GEDCOM genealogical files.",
     )
-    parser.add_argument("input", type=Path, help="source GEDCOM file")
+    parser.add_argument(
+        "input",
+        type=Path,
+        help="source GEDCOM file",
+    )
     parser.add_argument(
         "mode",
         nargs="?",
-        choices=["stats", "validate"],
+        choices=["stats", "validate", "export"],
         default="stats",
         help="operation to run (defaults to stats)",
     )
@@ -66,6 +72,16 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="input encoding: 'auto' (UTF-8, BOM-aware, CP1252 fallback) or a "
         "forced 'utf-8'/'cp1252'",
+    )
+    parser.add_argument(
+        "--fix-mojibake",
+        action="store_true",
+        help="repair double-encoded text (e.g. Müller → MÃ¼ller)",
+    )
+    parser.add_argument(
+        "--csv",
+        action="store",
+        help="write individual rows to CSV when mode='export'",
     )
     parser.add_argument(
         "--version",
@@ -153,6 +169,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOG.error("could not decode %s as %s: %s", args.input, args.encoding, exc)
         return 2
 
+    if args.fix_mojibake:
+        data = fix_mojibake(data.decode("utf-8")).encode("utf-8")
+
     parser = _parse(data, lenient=args.lenient)
     if parser is None:
         LOG.error("%s is not valid GEDCOM 5.5 data", args.input)
@@ -160,6 +179,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     root = parser.get_root_element()
     fmt: str = "json" if args.json else ("quiet" if args.quiet else "text")
+
+    if args.mode == "export":
+        if not args.csv and not args.json:
+            LOG.error("use --csv or --json with mode 'export'")
+            return 2
+        if args.csv:
+            text = export_csv(export_individual_rows(root), [])
+            with open(args.csv, "w", newline="", encoding="utf-8") as handle:
+                handle.write(text)
+        else:
+            sys.stdout.write(export_json(export_individual_rows(root), []))
+        return 0
 
     if args.mode == "stats":
         _render_stats(collect_stats(root), fmt)

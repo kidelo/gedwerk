@@ -10,8 +10,10 @@ gedwerk provides four core features to work with genealogical data:
 |---------|---------|-----|
 | **anonymize** | Protect living people from personal data (strip names, dates, addresses) while keeping family tree structure intact | `gedwerk-anonymize` |
 | **analyze** | Read-only inspection and validation: statistics, error detection, chronology checks | `gedwerk-analyze` |
+| **export** | Flat CSV/JSON export of individuals and families for spreadsheet analysis | `gedwerk-analyze export` |
 | **diff** | Compare two GEDCOM files by identity (name + birth year for individuals, spouses for families) | `gedwerk-diff` |
 | **viz** | Render 2-page A4 PDF deep-insights report about anonymization runs (KPIs, histograms, confidence matrices) | `gedwerk-viz` |
+| **mojibake** | Detect and repair double-encoded UTF-8 text (Müller → MÃ¼ller) | `gedwerk.core.mojibake` |
 
 ---
 
@@ -50,6 +52,15 @@ gedwerk-diff old.ged new.ged
 
 # Generate visualization report
 gedwerk-viz source.ged audit.csv -o report.pdf
+
+# Export individuals and families as CSV
+gedwerk-analyze input.ged export --csv individuals.csv
+
+# Export individuals as JSON
+gedwerk-analyze input.ged export --json
+
+# Repair double-encoded text
+gedwerk-analyze input.ged --fix-mojibake
 ```
 
 ---
@@ -64,7 +75,9 @@ gedwerk/
 │   ├── names.py             # to_initials(), add_uuid_suffix()
 │   ├── birthyear.py         # Anchor/Estimate dataclasses, estimation logic
 │   ├── lifespan.py          # Era/sex-aware death→birth inversion
-│   └── ageprior.py          # Learned age-difference prior distributions
+│   ├── ageprior.py          # Learned age-difference prior distributions
+│   ├── mojibake.py          # Double-encoded text detection/repair
+│   └── export.py            # Flat CSV/JSON export of individuals/families
 ├── anonymize/                # Anonymization pipeline
 │   ├── pipeline.py          # Orchestration of transforms
 │   ├── report.py            # Audit CSV generation
@@ -114,6 +127,13 @@ duplicate pointers, dangling references, death-before-birth; `W_*`: missing
 `TRLR`, duplicate living individuals, chronology errors) and chronology
 warnings (child before parent, impossible ages). All CLIs accept
 `--encoding auto|utf-8|cp1252` for input files.
+
+**Export**: Flat CSV/JSON export of individuals and families for spreadsheet
+analysis. Use `gedwerk-analyze input.ged export --csv output.csv` or
+`--json` for JSON output.
+
+**Fix Mojibake**: `--fix-mojibake` repairs double-encoded UTF-8 text
+(`Müller` → `MÃ¼ller`) before parsing, so garbled names are restored.
 
 ### Diff
 

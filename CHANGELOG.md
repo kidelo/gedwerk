@@ -11,6 +11,23 @@ entry in this file must match.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- `gedwerk.core.mojibake` — pure detection and repair of double-encoded
+  UTF-8 text (`Müller` → `MÃ¼ller`), with `looks_mojibake()` and
+  `fix_mojibake()`.
+- `gedwerk.core.export` — flat CSV/JSON export of individuals and families
+  (`export_individual_rows`, `export_family_rows`, `export_csv`,
+  `export_json`, `write_csv`).
+- `gedwerk-analyze` now supports `--fix-mojibake` to repair double-encoded
+  text before parsing, and a new `export` mode with `--csv PATH` /
+  `--json` for spreadsheet-friendly output.
+- Tests: `tests/test_mojibake.py`, `tests/test_export.py`,
+  `tests/test_cli_export.py`.
+- README updated with the new feature sections.
+
 ## [0.1.2] - 2026-12-04
 
 ### Changed

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .mojibake import fix_mojibake
+
 ENCODINGS = ("auto", "utf-8", "cp1252")
 
 _BOM_UTF8 = b"\xef\xbb\xbf"
@@ -48,3 +50,8 @@ def decode_gedcom_bytes(data: bytes, encoding: str = "auto") -> bytes:
 def load_gedcom_text(path: Path, encoding: str = "auto") -> str:
     """Read *path* and return the GEDCOM text, decoded per *encoding*."""
     return decode_gedcom_bytes(path.read_bytes(), encoding).decode("utf-8")
+
+
+def fix_mojibake_text(text: str) -> str:
+    """Repair double-encoded text (Müller → MÃ¼ller) in a UTF-8 string."""
+    return fix_mojibake(text)

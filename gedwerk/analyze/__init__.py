@@ -6,7 +6,8 @@ Run with ``gedwerk-analyze`` (or ``python -m gedwerk.analyze``) to:
   birth-date precision, orphan individuals);
 * validate structure and chronology (dangling references, duplicate pointers,
   death before birth, child before parent, impossible parent ages, …);
-* emit JSON output (``--json``) for scripting pipelines.
+* emit JSON output (``--json``) for scripting pipelines;
+* export individuals and families as CSV or JSON (``--csv`` / ``--json``).
 
 The feature is read-only: it never modifies the input file.
 """

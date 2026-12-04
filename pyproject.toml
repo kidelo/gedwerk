@@ -20,7 +20,9 @@ keywords = [
     "validation",
     "diff",
     "visualization",
-    "pdf",
+    "export",
+    "csv",
+    "json",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
