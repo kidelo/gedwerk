@@ -45,5 +45,5 @@ jobs:
       - name: Check package metadata
         if: ${{ matrix.python-version == '3.12' }}
         run: |
-          .venv/bin/python -m pip --quiet install twine
-          .venv/bin/python -m twine check dist/*
+          python -m pip --quiet install twine
+          python -m twine check dist/*
