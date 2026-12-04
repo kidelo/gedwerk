@@ -11,6 +11,12 @@ entry in this file must match.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- `pypdf` added to the dev requirements so the viz test suite (`tests/test_viz_cli.py`) runs in CI.
+
 ## [0.1.0] - 2026-12-04
 
 First release of gedwerk, a toolkit of GEDCOM helper tools built on
