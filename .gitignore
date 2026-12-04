@@ -1,0 +1,15 @@
+# All dot-directories (except .git and .github): .venv/, .scratch/, .realdata/, caches…
+.*/
+!.git/
+!.github/
+# Local agent guidance — never committed
+AGENTS.md
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+backup/
+*.ged
+!examples/*.ged
+*.csv

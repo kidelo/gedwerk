@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The tag (e.g. v0.1.0) must match gedwerk/__init__.py and CHANGELOG.md
+      # (see CONTRIBUTING.md "Release process").
+      - name: Verify tag matches package version
+        run: |
+          python - <<'EOF'
+          import os, re, sys
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          pkg = open("gedwerk/__init__.py").read()
+          m = re.search(r'__version__\s*=\s*"([^"]+)"', pkg)
+          if not m:
+              sys.exit("no __version__ in gedwerk/__init__.py")
+          if m.group(1) != tag:
+              sys.exit(f"tag v{tag} does not match package version {m.group(1)!r}")
+          chlog = open("CHANGELOG.md").read()
+          if f"## [{tag}]" not in chlog:
+              sys.exit(f"CHANGELOG.md has no section for {tag}")
+          print(f"version {tag} consistent")
+          EOF
+
+      - name: Bootstrap venv and install
+        run: |
+          python -m venv --without-pip .venv
+          python -m pip --python .venv/bin/python install -r requirements.txt -r requirements-dev.txt
+          python -m pip --python .venv/bin/python install build
+          python -m pip --python .venv/bin/python install .
+
+      - name: Run verification suite
+        run: make check
+
+      - name: Build sdist + wheel
+        run: .venv/bin/python -m build
+
+      - name: Check package metadata
+        run: |
+          .venv/bin/python -m pip --quiet install twine
+          .venv/bin/python -m twine check dist/*
+
+      - name: Publish to PyPI
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: |
+          .venv/bin/python -m pip --quiet install twine
+          .venv/bin/python -m twine upload dist/*

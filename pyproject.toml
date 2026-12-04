@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gedwerk"
+dynamic = ["version"]
+description = "GEDCOM toolkit - anonymize, analyze, diff, and visualize genealogical data"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "gedwerk contributors" }]
+keywords = [
+    "gedcom",
+    "genealogy",
+    "privacy",
+    "anonymization",
+    "anonymize",
+    "analysis",
+    "validation",
+    "diff",
+    "visualization",
+    "pdf",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Sociology :: Genealogy",
+    "Typing :: Typed",
+]
+dependencies = [
+    "python-gedcom>=1.1,<2",
+    "reportlab>=4,<6",
+]
+
+# Dev tooling lives in requirements-dev.txt (single source of truth; see README/Makefile).
+
+[project.scripts]
+gedwerk-anonymize = "gedwerk.anonymize.cli:main"
+gedwerk-analyze = "gedwerk.analyze.cli:main"
+gedwerk-diff = "gedwerk.diff.cli:main"
+gedwerk-viz = "gedwerk.viz.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "gedwerk.__version__" }
+
+[tool.setuptools]
+packages = [
+    "gedwerk",
+    "gedwerk.core",
+    "gedwerk.anonymize",
+    "gedwerk.anonymize.transforms",
+    "gedwerk.analyze",
+    "gedwerk.diff",
+    "gedwerk.viz",
+]
+
+[tool.setuptools.package-data]
+gedwerk = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
+strict = true
+files = ["gedwerk"]

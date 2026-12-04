@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Mirrors `make bootstrap`, but the seed pip comes from setup-python
+      # (`python`) because the GitHub runner's system python3 has no pip.
+      - name: Bootstrap venv and install
+        run: |
+          python -m venv --without-pip .venv
+          python -m pip --python .venv/bin/python install -r requirements.txt -r requirements-dev.txt
+          python -m pip --python .venv/bin/python install build
+          python -m pip --python .venv/bin/python install .
+
+      - name: Full verification suite (pytest, ruff, mypy)
+        run: make check
+
+      - name: Console-script smoke tests
+        run: |
+          .venv/bin/gedwerk-anonymize --version
+          .venv/bin/gedwerk-analyze --version
+          .venv/bin/gedwerk-diff --version
+          .venv/bin/gedwerk-viz --version
+
+      - name: Build sdist + wheel
+        if: ${{ matrix.python-version == '3.12' }}
+        run: .venv/bin/python -m build
+
+      - name: Check package metadata
+        if: ${{ matrix.python-version == '3.12' }}
+        run: |
+          .venv/bin/python -m pip --quiet install twine
+          .venv/bin/python -m twine check dist/*
