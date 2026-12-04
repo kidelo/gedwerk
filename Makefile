@@ -1,4 +1,4 @@
-.PHONY: help bootstrap install install-dev reinstall test lint format format-check typecheck check dist publish publish-test clean
+.PHONY: help bootstrap install install-dev reinstall test lint format format-check typecheck check dist clean
 
 VENV := .venv
 PY   := $(VENV)/bin/python
@@ -41,15 +41,6 @@ check: test lint format-check typecheck ## Run the full verification suite
 dist: ## Build a wheel + sdist
 	python3 -m pip --python $(PY) install build
 	$(PY) -m build
-
-publish: ## Upload dist/ to PyPI (TWINE_USERNAME/TWINE_PASSWORD required)
-	$(PY) -m pip --quiet install twine
-	$(PY) -m twine check dist/*
-	$(PY) -m twine upload $(ARGS) dist/*
-
-publish-test: ## Upload dist/ to TestPyPI (e.g. make publish-test ARGS=--dry-run)
-	$(PY) -m pip --quiet install twine
-	$(PY) -m twine upload --to-repository testpypi $(ARGS) dist/*
 
 clean: ## Remove caches, build output, egg-info and scratch artifacts
 	rm -rf build dist .pytest_cache .mypy_cache .ruff_cache

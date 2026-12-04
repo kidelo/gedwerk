@@ -19,7 +19,7 @@ gedwerk provides four core features to work with genealogical data:
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.10+
 - `python-gedcom` package
 
 ### Installation
@@ -231,15 +231,14 @@ python3 -m pytest
 
 ## 🤖 CI & Releases
 
-- **CI** (`.github/workflows/ci.yml`): on every push and PR, Python 3.9–3.12
+- **CI** (`.github/workflows/ci.yml`): on every push and PR, Python 3.10–3.12
   runs the full suite (`make check`), smoke-tests all four console scripts,
   and (on one leg) builds the sdist+wheel with a `twine check`.
 - **Release** (`.github/workflows/release.yml`): pushing a `v*` tag verifies
   that the tag, `gedwerk/__init__.py` and the `CHANGELOG.md` section all
-  agree, runs the suite, builds the distributions and publishes to PyPI
-  (repository secrets `PYPI_USERNAME` / `PYPI_PASSWORD`).
-- Local publishing: `make dist && make publish` (or `make publish-test` for
-  TestPyPI).
+  agree, runs the suite, builds the distributions and checks the metadata
+  with `twine check`.
+- Local distribution: `make dist` builds the sdist+wheel into `dist/`.
 
 ---
 

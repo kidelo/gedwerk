@@ -11,6 +11,21 @@ entry in this file must match.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
+### Changed
+
+- Python support is now 3.10–3.12 (`requires-python = ">=3.10"`, classifiers
+  and README updated). The 3.9 CI matrix leg was removed because the Ubuntu
+  runner image does not provide a 3.9 interpreter.
+- The release workflow no longer uploads to PyPI (PyPI is not a distribution
+  target for this project); it verifies the tag, runs the full suite, and
+  builds and checks the distributions only.
+
+### Fixed
+
+- Twine commands now use system pip instead of `.venv/bin/python`.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed
