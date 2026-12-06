@@ -4,6 +4,7 @@
 !.github/
 # Local agent guidance — never committed
 AGENTS.md
+CLAUDE.md
 __pycache__/
 *.pyc
 *.egg-info/
